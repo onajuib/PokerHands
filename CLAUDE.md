@@ -14,4 +14,5 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - API: `cd api && func start` (C# Azure Functions, port 7071)
 - Web: `cd web && npm install && npm run dev` (React + Vite, proxies `/api` to 7071)
 - Game logic goes in `bll/` (PokerHands.Bll), unit tests in `tests/` (xUnit). Run `dotnet test`. The API stays thin.
-- Copy `api/HelloFunction.cs` to add an endpoint; call it with `fetch("/api/<route>")`.
+- Web tests: `cd web && npm test` (Vitest + Testing Library).
+- Copy `api/EvaluateHandsFunction.cs` to add an endpoint; call it with `fetch("/api/<route>")`.

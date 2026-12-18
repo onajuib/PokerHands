@@ -19,8 +19,20 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "web", "web", "{CB8A9F74-570
 		web\vite.config.ts = web\vite.config.ts
 		web\tsconfig.json = web\tsconfig.json
 		web\public\staticwebapp.config.json = web\public\staticwebapp.config.json
-		web\src\main.tsx = web\src\main.tsx
 		web\src\App.tsx = web\src\App.tsx
+		web\src\api\evaluateHands.test.ts = web\src\api\evaluateHands.test.ts
+		web\src\api\evaluateHands.ts = web\src\api\evaluateHands.ts
+		web\src\components\CardPicker.test.tsx = web\src\components\CardPicker.test.tsx
+		web\src\components\CardPicker.tsx = web\src\components\CardPicker.tsx
+		web\src\components\PlayerRow.tsx = web\src\components\PlayerRow.tsx
+		web\src\components\PlayingCard.tsx = web\src\components\PlayingCard.tsx
+		web\src\components\Rankings.tsx = web\src\components\Rankings.tsx
+		web\src\hooks\useEvaluateHands.ts = web\src\hooks\useEvaluateHands.ts
+		web\src\hooks\usePlayers.test.ts = web\src\hooks\usePlayers.test.ts
+		web\src\hooks\usePlayers.ts = web\src\hooks\usePlayers.ts
+		web\src\main.tsx = web\src\main.tsx
+		web\src\models\types.ts = web\src\models\types.ts
+		web\src\utils\cards.ts = web\src\utils\cards.ts
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "infra", "infra", "{5D4A15B2-DE2F-4FDE-A818-CD60A2267D6A}"

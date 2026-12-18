@@ -15,7 +15,7 @@ PokerHands/
 ├── api/                        Azure Functions API (C#, isolated worker)
 │   ├── PokerHands.Api.csproj
 │   ├── Program.cs              Starts the Functions host
-│   ├── HelloFunction.cs        The sample endpoint: GET /api/hello?name=Sam
+│   ├── EvaluateHandsFunction.cs  POST /api/evaluate-hands: ranks the players' poker hands
 │   ├── host.json
 │   └── local.settings.json     Local-only settings (no secrets)
 ├── web/                        React page
@@ -41,7 +41,7 @@ Browser ──► Static Web App (Free) ──► React page (web/dist)
                      └── /api/* ──► Managed Azure Functions (api/)
 ```
 
-Static Web Apps serves the page and the API from the same address, so the page calls `/api/hello` with
+Static Web Apps serves the page and the API from the same address, so the page calls `/api/evaluate-hands` with
 no CORS setup and no API URL to configure.
 
 ## Run it locally
@@ -58,7 +58,7 @@ cd api
 func start
 ```
 
-The API runs on http://localhost:7071. Try http://localhost:7071/api/hello?name=Sam.
+The API runs on http://localhost:7071.
 
 **2. Start the page** (terminal 2)
 
@@ -68,7 +68,7 @@ npm install
 npm run dev
 ```
 
-Open the address Vite prints (usually http://localhost:5173), type a name and press **Say hello**.
+Open the address Vite prints (usually http://localhost:5173), name the players, pick their cards and press **Evaluate hands**.
 
 ## Deploy (Azure DevOps + GitHub)
 
@@ -115,5 +115,5 @@ from Microsoft), or use a self-hosted agent.
 
 ## Add your own endpoint
 
-Copy `api/HelloFunction.cs`, then change the class name, the `[Function("...")]` name and the
+Copy `api/EvaluateHandsFunction.cs`, then change the class name, the `[Function("...")]` name and the
 `Route`. Call it from React with `fetch("/api/<route>")`.

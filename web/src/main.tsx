@@ -3,9 +3,9 @@ import { createRoot } from "react-dom/client";
 import { CssBaseline, ThemeProvider, createTheme } from "@mui/material";
 import App from "./App";
 
-// One Material UI theme for the whole app. Change colours here.
 const theme = createTheme({
-  palette: { mode: "light", primary: { main: "#1565c0" } },
+  palette: { mode: "light", primary: { main: "#1b5e20" }, background: { default: "#f3f6f3" } },
+  shape: { borderRadius: 12 },
 });
 
 createRoot(document.getElementById("root")!).render(

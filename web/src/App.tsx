@@ -1,52 +1,80 @@
-import { useState } from "react";
-import {
-  Alert, AppBar, Button, Card, CardContent, Container, Stack, TextField, Toolbar, Typography,
-} from "@mui/material";
-
-// The shape of what GET /api/hello returns.
-type Hello = { message: string; time: string };
+import { useState, type FormEvent } from "react";
+import { Alert, AppBar, Button, Card, CardContent, Container, Divider, Stack, Toolbar, Typography } from "@mui/material";
+import PlayerRow from "./components/PlayerRow";
+import Rankings from "./components/Rankings";
+import { MAX_PLAYERS, MIN_PLAYERS, toPlayerHand, usePlayers } from "./hooks/usePlayers";
+import { useEvaluateHands } from "./hooks/useEvaluateHands";
 
 export default function App() {
-  const [name, setName] = useState("");
-  const [result, setResult] = useState<Hello | null>(null);
-  const [error, setError] = useState("");
+  const { players, add, remove, update, reset, cardsTakenByOthers, errorsFor, isValid } = usePlayers();
+  const { rankings, errors, loading, submit, clear } = useEvaluateHands();
+  const [showErrors, setShowErrors] = useState(false);
 
-  async function sayHello() {
-    setError("");
-    try {
-      const response = await fetch(`/api/hello?name=${encodeURIComponent(name)}`);
-      if (!response.ok) throw new Error(`The API answered ${response.status}`);
-      setResult(await response.json());
-    } catch (e) {
-      setResult(null);
-      setError(e instanceof Error ? e.message : "Something went wrong");
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!isValid) {
+      setShowErrors(true);
+      return;
     }
-  }
+    submit(players.map(toPlayerHand));
+  };
+
+  const handleReset = () => {
+    reset();
+    clear();
+    setShowErrors(false);
+  };
 
   return (
     <>
-      <AppBar position="static">
+      <AppBar position="static" elevation={0}>
         <Toolbar>
-          <Typography variant="h6">PokerHands</Typography>
+          <Typography variant="h6">♠ PokerHands</Typography>
         </Toolbar>
       </AppBar>
 
-      <Container maxWidth="sm" sx={{ mt: 4 }}>
-        <Card>
-          <CardContent>
-            <Stack spacing={2}>
-              <Typography variant="h5">Call the sample API</Typography>
-              <TextField label="Your name" value={name} onChange={(e) => setName(e.target.value)} />
-              <Button variant="contained" onClick={sayHello}>Say hello</Button>
-              {result && (
-                <Alert severity="success">
-                  {result.message} (server time {new Date(result.time).toLocaleTimeString()})
-                </Alert>
-              )}
-              {error && <Alert severity="error">{error}</Alert>}
-            </Stack>
-          </CardContent>
-        </Card>
+      <Container maxWidth="sm" sx={{ py: 3 }}>
+        <Stack spacing={3}>
+          <Card component="form" onSubmit={handleSubmit} noValidate>
+            <CardContent>
+              <Stack spacing={2}>
+                <Typography variant="h6">Players</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Name each player, then tap their cards to pick 5.
+                </Typography>
+
+                <Stack spacing={2} divider={<Divider />}>
+                  {players.map((player, index) => (
+                    <PlayerRow
+                      key={player.id}
+                      player={player}
+                      number={index + 1}
+                      errors={showErrors ? errorsFor(player) : {}}
+                      unavailable={cardsTakenByOthers(player)}
+                      canRemove={players.length > MIN_PLAYERS}
+                      onChange={(changes) => update(player.id, changes)}
+                      onRemove={() => remove(player.id)}
+                    />
+                  ))}
+                </Stack>
+
+                <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", "& button": { whiteSpace: "nowrap" } }}>
+                  <Button onClick={add} disabled={players.length >= MAX_PLAYERS}>Add player</Button>
+                  <Button onClick={handleReset} color="inherit">Reset</Button>
+                  <Button type="submit" variant="contained" loading={loading} sx={{ ml: "auto", flexGrow: { xs: 1, sm: 0 } }}>Evaluate hands</Button>
+                </Stack>
+              </Stack>
+            </CardContent>
+          </Card>
+
+          {errors.length > 0 && (
+            <Alert severity="error">
+              {errors.map((error) => <div key={error}>{error}</div>)}
+            </Alert>
+          )}
+
+          {rankings.length > 0 && <Rankings rankings={rankings} />}
+        </Stack>
       </Container>
     </>
   );

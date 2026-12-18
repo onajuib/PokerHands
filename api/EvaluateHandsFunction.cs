@@ -8,11 +8,11 @@ using PokerHands.Bll.Services;
 
 namespace PokerHands.Api;
 
-public class PokerHandsFunction(IValidator<PokerHandsRequest> validator, IHandRanker ranker)
+public class EvaluateHandsFunction(IValidator<PokerHandsRequest> validator, IHandRanker ranker)
 {
-    [Function("hands")]
+    [Function("EvaluateHands")]
     public async Task<HttpResponseData> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "hands")] HttpRequestData request)
+        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "evaluate-hands")] HttpRequestData request)
     {
         PokerHandsRequest? body;
         try
