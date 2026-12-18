@@ -1,0 +1,77 @@
+# Azure DevOps pipeline: creates the Azure resource with Bicep, builds the API and the page,
+# and deploys both to the Static Web App. Runs on every push to main.
+#
+# One-time setup (see README): an Azure Resource Manager service connection named below,
+# and this file selected as an "Existing Azure Pipelines YAML file" from the GitHub repo.
+
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  azureServiceConnection: 'azure-connection'          # name of the service connection in Azure DevOps
+  resourceGroup: 'rg-pokerhands'
+  location: 'eastus2'
+  appName: 'swa-pokerhands'
+
+steps:
+  # 1. Infrastructure -------------------------------------------------------------------------
+  - task: AzureCLI@2
+    displayName: Create resources (Bicep)
+    inputs:
+      azureSubscription: $(azureServiceConnection)
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        az group create --name $(resourceGroup) --location $(location)
+        az deployment group create \
+          --resource-group $(resourceGroup) \
+          --template-file infra/main.bicep \
+          --parameters name=$(appName) location=$(location)
+
+  # 2. Build the API --------------------------------------------------------------------------
+  - task: UseDotNet@2
+    displayName: Use .NET 10 SDK
+    inputs:
+      packageType: sdk
+      version: 10.x
+
+  - script: dotnet publish api/PokerHands.Api.csproj --configuration Release --output publish/api
+    displayName: Build API
+
+  # 3. Build the React page -------------------------------------------------------------------
+  - task: NodeTool@0
+    displayName: Use Node.js 24
+    inputs:
+      versionSpec: 24.x
+
+  - script: |
+      npm ci
+      npm run build
+    workingDirectory: web
+    displayName: Build web page
+
+  # 4. Deploy ---------------------------------------------------------------------------------
+  - task: AzureCLI@2
+    displayName: Get deployment token
+    inputs:
+      azureSubscription: $(azureServiceConnection)
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        token=$(az staticwebapp secrets list --name $(appName) --resource-group $(resourceGroup) \
+          --query properties.apiKey --output tsv)
+        echo "##vso[task.setvariable variable=deploymentToken;issecret=true]$token"
+
+  - task: AzureStaticWebApp@0
+    displayName: Deploy page and API
+    inputs:
+      app_location: web/dist          # already built above
+      api_location: publish/api       # already built above
+      skip_app_build: true
+      skip_api_build: true
+      azure_static_web_apps_api_token: $(deploymentToken)
