@@ -1,7 +1,7 @@
 import { Card, CardContent, Chip, Table, TableBody, TableCell, TableHead, TableRow, Typography } from "@mui/material";
 import type { RankedHand } from "../models/types";
 
-const formatHandName = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1 $2");
+const formatHandName = (name: string) => name.split(/(?=[A-Z])/).join(" ");
 
 export default function Rankings({ rankings }: { rankings: RankedHand[] }) {
   return (

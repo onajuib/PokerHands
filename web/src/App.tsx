@@ -19,6 +19,11 @@ export default function App() {
     submit(players.map(toPlayerHand));
   };
 
+  const edit = (change: () => void) => {
+    change();
+    clear();
+  };
+
   const handleReset = () => {
     reset();
     clear();
@@ -52,14 +57,14 @@ export default function App() {
                       errors={showErrors ? errorsFor(player) : {}}
                       unavailable={cardsTakenByOthers(player)}
                       canRemove={players.length > MIN_PLAYERS}
-                      onChange={(changes) => update(player.id, changes)}
-                      onRemove={() => remove(player.id)}
+                      onChange={(changes) => edit(() => update(player.id, changes))}
+                      onRemove={() => edit(() => remove(player.id))}
                     />
                   ))}
                 </Stack>
 
                 <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", "& button": { whiteSpace: "nowrap" } }}>
-                  <Button onClick={add} disabled={players.length >= MAX_PLAYERS}>Add player</Button>
+                  <Button onClick={() => edit(add)} disabled={players.length >= MAX_PLAYERS}>Add player</Button>
                   <Button onClick={handleReset} color="inherit">Reset</Button>
                   <Button type="submit" variant="contained" loading={loading} sx={{ ml: "auto", flexGrow: { xs: 1, sm: 0 } }}>Evaluate hands</Button>
                 </Stack>
