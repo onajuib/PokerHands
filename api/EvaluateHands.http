@@ -1,0 +1,166 @@
+@baseUrl = http://localhost:7071/api
+
+### Ranks every hand, best first
+POST {{baseUrl}}/evaluate-hands
+Content-Type: application/json
+
+{
+  "hands": [
+    { "playerName": "Alice", "cards": ["9H", "9D", "9S", "KC", "2D"] },
+    { "playerName": "Bob", "cards": ["AS", "AD", "4H", "4C", "9C"] },
+    { "playerName": "Carol", "cards": ["2H", "3H", "5H", "8H", "JH"] }
+  ]
+}
+
+> {%
+  client.test("ranks the flush first", () => {
+    client.assert(response.status === 200);
+    client.assert(response.body[0].playerName === "Carol");
+    client.assert(response.body[0].handName === "Flush");
+    client.assert(response.body[2].handName === "TwoPair");
+  });
+%}
+
+### Equal hands share a position
+POST {{baseUrl}}/evaluate-hands
+Content-Type: application/json
+
+{
+  "hands": [
+    { "playerName": "Erin", "cards": ["AC", "QC", "8D", "6S", "3S"] },
+    { "playerName": "Frank", "cards": ["AH", "QD", "8C", "6H", "3C"] }
+  ]
+}
+
+> {%
+  client.test("both players are first", () => {
+    client.assert(response.status === 200);
+    client.assert(response.body[0].position === 1);
+    client.assert(response.body[1].position === 1);
+  });
+%}
+
+### Kicker decides between equal pairs
+POST {{baseUrl}}/evaluate-hands
+Content-Type: application/json
+
+{
+  "hands": [
+    { "playerName": "Queen kicker", "cards": ["9C", "9S", "QD", "4H", "2C"] },
+    { "playerName": "King kicker", "cards": ["9H", "9D", "KS", "4C", "2D"] }
+  ]
+}
+
+> {%
+  client.test("king kicker wins", () => {
+    client.assert(response.status === 200);
+    client.assert(response.body[0].playerName === "King kicker");
+    client.assert(response.body[1].position === 2);
+  });
+%}
+
+### Ace-low straight loses to six-high straight, lowercase cards accepted
+POST {{baseUrl}}/evaluate-hands
+Content-Type: application/json
+
+{
+  "hands": [
+    { "playerName": "Wheel", "cards": ["ah", "2d", "3s", "4c", "5d"] },
+    { "playerName": "Six high", "cards": ["2h", "3d", "4s", "5c", "6d"] }
+  ]
+}
+
+> {%
+  client.test("six-high straight wins", () => {
+    client.assert(response.status === 200);
+    client.assert(response.body[0].playerName === "Six high");
+    client.assert(response.body[1].handName === "Straight");
+  });
+%}
+
+### Rejects a single hand
+POST {{baseUrl}}/evaluate-hands
+Content-Type: application/json
+
+{
+  "hands": [
+    { "playerName": "Alice", "cards": ["9H", "9D", "9S", "KC", "2D"] }
+  ]
+}
+
+> {%
+  client.test("needs at least 2 hands", () => {
+    client.assert(response.status === 400);
+    client.assert(response.body.errors[0].message === "At least 2 hands are needed.");
+  });
+%}
+
+### Rejects duplicate player names, ignoring case and spaces
+POST {{baseUrl}}/evaluate-hands
+Content-Type: application/json
+
+{
+  "hands": [
+    { "playerName": "Alice", "cards": ["9H", "9D", "9S", "KC", "2D"] },
+    { "playerName": " alice ", "cards": ["AS", "AD", "4H", "4C", "9C"] }
+  ]
+}
+
+> {%
+  client.test("names must be unique", () => {
+    client.assert(response.status === 400);
+    client.assert(response.body.errors[0].message === "Player names must be unique.");
+  });
+%}
+
+### Rejects the same card in two hands
+POST {{baseUrl}}/evaluate-hands
+Content-Type: application/json
+
+{
+  "hands": [
+    { "playerName": "Alice", "cards": ["9H", "9D", "9S", "KC", "2D"] },
+    { "playerName": "Bob", "cards": ["9H", "AD", "4H", "4C", "9C"] }
+  ]
+}
+
+> {%
+  client.test("cards must be unique", () => {
+    client.assert(response.status === 400);
+    client.assert(response.body.errors[0].message === "A card cannot appear more than once.");
+  });
+%}
+
+### Reports every invalid field
+POST {{baseUrl}}/evaluate-hands
+Content-Type: application/json
+
+{
+  "hands": [
+    { "playerName": "Alice", "cards": ["9H", "9D", "9S", "KC"] },
+    { "playerName": "A name far too long for this", "cards": ["AS", "AD", "4H", "4C", "1X"] }
+  ]
+}
+
+> {%
+  client.test("one error per invalid field", () => {
+    const properties = response.body.errors.map(e => e.property);
+    client.assert(response.status === 400);
+    client.assert(properties.includes("Hands[0].Cards"));
+    client.assert(properties.includes("Hands[1].PlayerName"));
+    client.assert(properties.includes("Hands[1].Cards[4]"));
+  });
+%}
+
+### Rejects a body that is not JSON
+POST {{baseUrl}}/evaluate-hands
+Content-Type: application/json
+
+not json
+
+> {%
+  client.test("body must be JSON", () => {
+    client.assert(response.status === 400);
+    client.assert(response.body.errors[0].message === "The request body must be valid JSON.");
+  });
+%}
