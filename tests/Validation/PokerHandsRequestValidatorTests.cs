@@ -1,13 +1,14 @@
 using FluentValidation.Results;
-using PokerHands.Bll;
+using PokerHands.Bll.Models;
+using PokerHands.Bll.Validation;
 
-namespace PokerHands.Bll.Tests;
+namespace PokerHands.Bll.Tests.Validation;
 
 public class PokerHandsRequestValidatorTests
 {
     private static readonly PlayerHand Alice = new("Alice", ["2H", "3D", "5S", "9C", "KD"]);
 
-    private readonly PokerHandsRequestValidator _validator = new(new PlayerHandValidator());
+    private readonly PokerHandsRequestValidator _validator = new();
 
     private ValidationResult Validate(params PlayerHand[] hands) => _validator.Validate(new PokerHandsRequest(hands));
 
@@ -49,6 +50,31 @@ public class PokerHandsRequestValidatorTests
         var result = Validate(Alice, new("Bob", ["2H", "3H", "4S", "8C", "AH"]));
 
         Assert.Contains(result.Errors, e => e.ErrorMessage == "A card cannot appear more than once.");
+    }
+
+    [Fact]
+    public void NullHand_Fails()
+    {
+        var result = Validate(Alice, null!);
+
+        Assert.Contains(result.Errors, e => e.PropertyName == "Hands[1]");
+    }
+
+    [Fact]
+    public void MissingCards_Fail()
+    {
+        var result = Validate(Alice, new("Bob", null!));
+
+        Assert.Contains(result.Errors, e => e.PropertyName == "Hands[1].Cards");
+    }
+
+    [Fact]
+    public void EveryInvalidCard_IsReported()
+    {
+        var result = Validate(Alice, new("", ["2C", "3H", "4S", "1X", "1Y"]), new("Carol", ["", "6H", "7S", "8D", "9H"]));
+
+        Assert.Equal(["Hands[1].PlayerName", "Hands[1].Cards[3]", "Hands[1].Cards[4]", "Hands[2].Cards[0]"],
+            result.Errors.Select(e => e.PropertyName));
     }
 
     [Theory]

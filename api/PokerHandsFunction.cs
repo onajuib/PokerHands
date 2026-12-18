@@ -3,11 +3,12 @@ using System.Text.Json;
 using FluentValidation;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
-using PokerHands.Bll;
+using PokerHands.Bll.Models;
+using PokerHands.Bll.Services;
 
 namespace PokerHands.Api;
 
-public class PokerHandsFunction(IValidator<PokerHandsRequest> validator)
+public class PokerHandsFunction(IValidator<PokerHandsRequest> validator, IHandRanker ranker)
 {
     [Function("hands")]
     public async Task<HttpResponseData> Run(
@@ -34,7 +35,9 @@ public class PokerHandsFunction(IValidator<PokerHandsRequest> validator)
             return await BadRequest(request, result.Errors.Select(e => new { property = e.PropertyName, message = e.ErrorMessage }));
         }
 
-        return request.CreateResponse(HttpStatusCode.OK);
+        var response = request.CreateResponse(HttpStatusCode.OK);
+        await response.WriteAsJsonAsync(ranker.Rank(body.Hands));
+        return response;
     }
 
     private static async Task<HttpResponseData> BadRequest(HttpRequestData request, IEnumerable<object> errors)
