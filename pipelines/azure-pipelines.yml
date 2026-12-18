@@ -40,6 +40,9 @@ steps:
       packageType: sdk
       version: 10.x
 
+  - script: dotnet test PokerHands.sln --configuration Release
+    displayName: Test API logic
+
   - script: dotnet publish api/PokerHands.Api.csproj --configuration Release --output publish/api
     displayName: Build API
 
@@ -51,9 +54,10 @@ steps:
 
   - script: |
       npm ci
+      npm test
       npm run build
     workingDirectory: web
-    displayName: Build web page
+    displayName: Test and build web page
 
   # 4. Deploy ---------------------------------------------------------------------------------
   - task: AzureCLI@2

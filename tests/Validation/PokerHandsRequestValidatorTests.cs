@@ -77,6 +77,14 @@ public class PokerHandsRequestValidatorTests
             result.Errors.Select(e => e.PropertyName));
     }
 
+    [Fact]
+    public void NameLongerThan20Letters_Fails()
+    {
+        var result = Validate(Alice, new(new string('B', 21), ["2C", "3H", "4S", "8C", "AH"]));
+
+        Assert.Contains(result.Errors, e => e.PropertyName == "Hands[1].PlayerName");
+    }
+
     [Theory]
     [InlineData("", new[] { "2C", "3H", "4S", "8C", "AH" })]
     [InlineData("Bob", new[] { "2C", "3H", "4S", "8C" })]

@@ -24,6 +24,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "web", "web", "{CB8A9F74-570
 		web\src\api\evaluateHands.ts = web\src\api\evaluateHands.ts
 		web\src\components\CardPicker.test.tsx = web\src\components\CardPicker.test.tsx
 		web\src\components\CardPicker.tsx = web\src\components\CardPicker.tsx
+		web\src\components\PlayerRow.test.tsx = web\src\components\PlayerRow.test.tsx
 		web\src\components\PlayerRow.tsx = web\src\components\PlayerRow.tsx
 		web\src\components\PlayingCard.tsx = web\src\components\PlayingCard.tsx
 		web\src\components\Rankings.test.tsx = web\src\components\Rankings.test.tsx

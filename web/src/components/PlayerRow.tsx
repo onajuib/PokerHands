@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Box, ButtonBase, FormHelperText, IconButton, Stack, TextField } from "@mui/material";
+import { MAX_NAME_LENGTH } from "../hooks/usePlayers";
 import { CARDS_PER_HAND } from "../utils/cards";
 import type { PlayerErrors, PlayerInput } from "../models/types";
 import CardPicker from "./CardPicker";
@@ -30,6 +31,7 @@ export default function PlayerRow({ player, number, errors, unavailable, canRemo
           onChange={(e) => onChange({ name: e.target.value })}
           error={!!errors.name}
           helperText={errors.name}
+          slotProps={{ htmlInput: { maxLength: MAX_NAME_LENGTH } }}
         />
         <IconButton aria-label={`Remove player ${number}`} disabled={!canRemove} onClick={onRemove}>
           ✕

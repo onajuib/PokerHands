@@ -8,6 +8,7 @@ public class PokerHandsRequestValidator : AbstractValidator<PokerHandsRequest>
 {
     private const int MinimumHands = 2;
     private const int CardsPerHand = 5;
+    private const int MaxNameLength = 20;
     private static readonly Regex CardFormat = new("^[2-9TJQKA][CDHS]$", RegexOptions.IgnoreCase);
 
     public PokerHandsRequestValidator()
@@ -24,7 +25,7 @@ public class PokerHandsRequestValidator : AbstractValidator<PokerHandsRequest>
 
         RuleForEach(r => r.Hands).NotNull().ChildRules(hand =>
         {
-            hand.RuleFor(h => h.PlayerName).NotEmpty();
+            hand.RuleFor(h => h.PlayerName).NotEmpty().MaximumLength(MaxNameLength);
             hand.RuleFor(h => h.Cards)
                 .Cascade(CascadeMode.Stop)
                 .NotNull()

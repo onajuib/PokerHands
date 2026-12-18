@@ -4,6 +4,7 @@ import type { PlayerErrors, PlayerHand, PlayerInput } from "../models/types";
 
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 10;
+export const MAX_NAME_LENGTH = 20;
 
 let nextId = 1;
 const newPlayer = (): PlayerInput => ({ id: nextId++, name: "", cards: [] });

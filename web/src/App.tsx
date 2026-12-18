@@ -34,7 +34,7 @@ export default function App() {
     <>
       <AppBar position="static" elevation={0}>
         <Toolbar>
-          <Typography variant="h6">♠ PokerHands</Typography>
+          <Typography variant="h6">♠ Don't Poker the Bear</Typography>
         </Toolbar>
       </AppBar>
 
