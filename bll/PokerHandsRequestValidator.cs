@@ -27,7 +27,6 @@ public class PokerHandsRequestValidator : AbstractValidator<PokerHandsRequest>
     private static bool HaveUniqueCards(IReadOnlyList<PlayerHand> hands) =>
         AreUnique(hands.SelectMany(h => h?.Cards ?? []));
 
-    // Ignores blanks (the hand validator reports those) and compares trimmed, case-insensitive.
     private static bool AreUnique(IEnumerable<string?> values)
     {
         var present = values.Where(v => !string.IsNullOrWhiteSpace(v)).Select(v => v!.Trim()).ToList();

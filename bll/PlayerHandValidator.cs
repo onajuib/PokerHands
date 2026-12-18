@@ -7,7 +7,6 @@ public class PlayerHandValidator : AbstractValidator<PlayerHand>
 {
     private const int CardsPerHand = 5;
 
-    // Rank 2-9, T, J, Q, K or A, then suit C, D, H or S. For example "AS" or "TD".
     private static readonly Regex CardFormat = new("^[2-9TJQKA][CDHS]$", RegexOptions.IgnoreCase);
 
     public PlayerHandValidator()

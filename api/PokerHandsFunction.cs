@@ -7,7 +7,6 @@ using PokerHands.Bll;
 
 namespace PokerHands.Api;
 
-// POST /api/hands  { "hands": [ { "playerName": "Alice", "cards": ["2H", "3D", "5S", "9C", "KD"] }, ... ] }
 public class PokerHandsFunction(IValidator<PokerHandsRequest> validator)
 {
     [Function("hands")]
